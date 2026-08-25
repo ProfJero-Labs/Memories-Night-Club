@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Memories Night Club - Cape Coast's premier nightlife experience at SamRit Hotel. Live DJs, events, table bookings, and unforgettable nights.">
+<title>Memories Night Club — Cape Coast | Some Nights Are Forever</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+<!-- jsPDF for PDF generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --black:#08070D;
+  --deep:#100F18;
+  --surface:#16141F;
+  --card:#1C1A28;
+  --crimson:#C8174E;
+  --crimson-light:#E01F5A;
+  --crimson-dim:#7A0E30;
+  --white:#F0EDE8;
+  --muted:#8A8699;
+  --border:rgba(200,23,78,0.18);
+  --border-faint:rgba(240,237,232,0.07);
+  --panel:#1c1c1c;
+  --panel-2:#242424;
+  --text-soft:#d9d3c9;
+  --text-mute:#a39a8d;
+  --line:#3a3a3a;
+  --green:#5fc785;
+  --amber:#e3b158;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden;}
+
+/* ===== NAV ===== */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1.1rem 5vw;background:rgba(8,7,13,0.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);transition:padding .3s;}
+nav.scrolled{padding:.75rem 5vw;}
+.nav-logo{font-size:1.4rem;font-weight:600;letter-spacing:.15em;color:var(--crimson);font-family:'Cormorant Garamond',serif;}
+.nav-logo span{color:var(--white);}
+.nav-links{display:flex;gap:2.2rem;list-style:none;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;transition:color .25s;}
+.nav-links a:hover{color:var(--crimson-light);}
+.nav-cta{background:var(--crimson);color:var(--white);font-family:"DM Sans",sans-serif;font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;padding:.55rem 1.4rem;cursor:pointer;text-decoration:none;border:none;transition:background .25s;}
+.nav-cta:hover{background:var(--crimson-light);}
+.nav-hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;}
+.nav-hamburger span{width:24px;height:1px;background:var(--white);display:block;}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;text-align:center;padding:0 5vw;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 90% 70% at 50% 40%,rgba(200,23,78,.13) 0%,transparent 70%),var(--black);}
+.hero-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.particle{position:absolute;border-radius:50%;opacity:0;animation:float-up linear infinite;}
+@keyframes float-up{0%{opacity:0;transform:translateY(0);}10%{opacity:.6;}90%{opacity:.15;}100%{opacity:0;transform:translateY(-85vh);}}
+.hero-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;}
+.hero-eyebrow{font-size:.68rem;letter-spacing:.38em;text-transform:uppercase;color:var(--crimson);margin-bottom:2.2rem;opacity:0;animation:fade-up .9s .3s forwards;}
+.hero-logo{font-size:clamp(3rem,10vw,6rem);font-weight:300;letter-spacing:.1em;color:var(--white);font-family:'Cormorant Garamond',serif;text-transform:uppercase;opacity:0;animation:logo-in 1.2s .6s cubic-bezier(.16,1,.3,1) forwards;}
+.hero-logo span{color:var(--crimson);font-weight:600;}
+@keyframes logo-in{from{opacity:0;transform:translateY(18px) scale(.96);}to{opacity:1;transform:translateY(0) scale(1);}}
+.hero-location{font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);margin-top:1.8rem;opacity:0;animation:fade-up .9s 1.4s forwards;}
+.hero-divider{width:1px;height:55px;background:linear-gradient(to bottom,var(--crimson),transparent);margin:2rem auto;opacity:0;animation:fade-up .9s 1.7s forwards;}
+.hero-claim{font-family:"Cormorant Garamond",serif;font-size:clamp(1.1rem,2.5vw,1.6rem);font-weight:300;font-style:italic;color:var(--white);opacity:.7;margin-bottom:2rem;opacity:0;animation:fade-up .9s 1.9s forwards;}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;opacity:0;animation:fade-up .9s 2.1s forwards;}
+.hero-meta{display:flex;gap:2.5rem;margin-top:2.5rem;flex-wrap:wrap;justify-content:center;opacity:0;animation:fade-up .9s 2.4s forwards;}
+.hero-meta-item{display:flex;flex-direction:column;align-items:center;gap:.3rem;}
+.hero-meta-label{font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);}
+.hero-meta-value{font-size:.82rem;color:var(--white);}
+.hero-scroll{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.4rem;opacity:0;animation:fade-up .9s 2.8s forwards;}
+.scroll-label{font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;color:var(--muted);}
+.scroll-line{width:1px;height:36px;background:var(--muted);animation:pulse-line 2s infinite;}
+@keyframes pulse-line{0%,100%{opacity:.25;}50%{opacity:.8;}}
+@keyframes fade-up{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* BUTTONS */
+.btn-primary{background:var(--crimson);color:var(--white);border:none;font-family:"DM Sans",sans-serif;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;padding:.9rem 2rem;cursor:pointer;text-decoration:none;display:inline-block;transition:background .25s,transform .2s;}
+.btn-primary:hover{background:var(--crimson-light);transform:translateY(-2px);}
+.btn-ghost{background:transparent;color:var(--white);border:1px solid rgba(240,237,232,.22);font-family:"DM Sans",sans-serif;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;padding:.9rem 2rem;cursor:pointer;text-decoration:none;display:inline-block;transition:border-color .25s,color .25s;}
+.btn-ghost:hover{border-color:var(--crimson);color:var(--crimson-light);}
+
+/* SHARED SECTION */
+section{padding:7rem 5vw;}
+.section-label{font-size:.63rem;letter-spacing:.38em;text-transform:uppercase;color:var(--crimson);margin-bottom:1rem;}
+.section-title{font-family:"Cormorant Garamond",serif;font-size:clamp(1.9rem,5vw,3.2rem);font-weight:300;line-height:1.15;color:var(--white);margin-bottom:1.4rem;}
+.section-title em{font-style:italic;color:var(--crimson-light);}
+.section-body{font-size:.9rem;line-height:1.9;color:var(--muted);max-width:520px;}
+.rule{width:44px;height:1px;background:var(--crimson);margin:1.6rem 0;}
+
+/* ABOUT */
+#about{background:var(--deep);display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+.truth-list{list-style:none;margin-top:2rem;}
+.truth-list li{font-size:.85rem;color:var(--muted);padding:.65rem 0;border-bottom:1px solid var(--border-faint);display:flex;align-items:flex-start;gap:.8rem;line-height:1.6;}
+.truth-list li::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--crimson);margin-top:.5rem;flex-shrink:0;}
+.about-visual{position:relative;display:flex;flex-direction:column;gap:2px;}
+.av-big{background:var(--surface);border:1px solid var(--border);padding:2.8rem 2.2rem;text-align:center;}
+.av-big-num{font-family:"Cormorant Garamond",serif;font-size:5rem;font-weight:300;color:var(--crimson-light);line-height:1;}
+.av-big-label{font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin-top:.4rem;}
+.av-row{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+.av-cell{background:var(--card);border:1px solid var(--border);padding:1.8rem 1.4rem;}
+.av-cell-num{font-family:"Cormorant Garamond",serif;font-size:2.2rem;font-weight:300;color:var(--crimson-light);line-height:1;margin-bottom:.3rem;}
+.av-cell-label{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+
+/* EVENTS */
+#events{background:var(--black);}
+.events-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1.5rem;margin-bottom:3.5rem;}
+.month-badge{font-family:"Cormorant Garamond",serif;font-size:5rem;font-weight:300;color:var(--crimson);opacity:.12;line-height:1;user-select:none;}
+.events-list{display:flex;flex-direction:column;gap:2px;}
+.event-row{background:var(--surface);border:1px solid var(--border-faint);display:grid;grid-template-columns:80px 1fr auto auto;align-items:center;gap:2rem;padding:1.6rem 2rem;transition:background .3s,border-color .3s;cursor:default;}
+.event-row:hover{background:var(--card);border-color:var(--border);}
+.event-date-col{text-align:center;}
+.event-day-num{font-family:"Cormorant Garamond",serif;font-size:2.8rem;font-weight:300;color:var(--crimson-light);line-height:1;}
+.event-day-name{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+.event-name{font-family:"Cormorant Garamond",serif;font-size:1.5rem;font-weight:400;color:var(--white);margin-bottom:.3rem;}
+.event-by{font-size:.72rem;color:var(--muted);letter-spacing:.05em;}
+.event-by span{color:var(--crimson);}
+.event-time-col{text-align:center;}
+.event-time{font-size:.82rem;color:var(--white);margin-bottom:.2rem;}
+.event-venue{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.event-price-col{text-align:right;}
+.event-price{font-family:"Cormorant Garamond",serif;font-size:2rem;font-weight:300;color:var(--white);}
+.event-price-note{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+.event-cta{display:inline-block;margin-top:.8rem;font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--crimson);text-decoration:none;border-bottom:1px solid var(--crimson-dim);padding-bottom:2px;transition:color .2s;}
+.event-cta:hover{color:var(--crimson-light);}
+.event-tag{display:inline-block;font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;background:rgba(200,23,78,.15);color:var(--crimson);padding:.25rem .7rem;margin-bottom:.5rem;}
+
+/* TICKETS */
+#tickets{background:var(--deep);position:relative;overflow:hidden;}
+#tickets::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 50% 60% at 50% 50%,rgba(200,23,78,.07) 0%,transparent 70%);pointer-events:none;}
+.tickets-content{position:relative;z-index:1;}
+.tickets-intro{text-align:center;max-width:560px;margin:0 auto 4rem;}
+.tickets-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;}
+.ticket-card{background:var(--card);border:1px solid var(--border-faint);overflow:hidden;transition:border-color .3s,transform .3s;position:relative;}
+.ticket-card:hover{border-color:var(--crimson);transform:translateY(-4px);}
+.ticket-card-top{background:var(--crimson);padding:1.4rem 1.6rem;display:flex;justify-content:space-between;align-items:flex-start;}
+.ticket-card-date{font-family:"Cormorant Garamond",serif;font-size:2.2rem;font-weight:300;color:var(--white);line-height:1;}
+.ticket-card-day{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(240,237,232,.7);margin-top:.2rem;}
+.ticket-price-tag{background:rgba(0,0,0,.3);padding:.4rem .9rem;text-align:center;}
+.ticket-price-main{font-family:"Cormorant Garamond",serif;font-size:1.6rem;font-weight:300;color:var(--white);}
+.ticket-price-sub{font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(240,237,232,.65);}
+.ticket-card-body{padding:1.4rem 1.6rem;}
+.ticket-event-name{font-family:"Cormorant Garamond",serif;font-size:1.3rem;font-weight:400;color:var(--white);margin-bottom:.4rem;}
+.ticket-event-desc{font-size:.8rem;line-height:1.7;color:var(--muted);margin-bottom:1.2rem;}
+.ticket-perforated{border-top:1px dashed rgba(200,23,78,.3);padding-top:1rem;display:flex;justify-content:space-between;align-items:center;}
+.ticket-meta{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.ticket-sold-out{position:absolute;top:1rem;right:1rem;background:rgba(8,7,13,.8);border:1px solid rgba(200,23,78,.4);color:var(--crimson);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;padding:.3rem .7rem;}
+
+/* BOOK VENUE */
+#book-venue{background:var(--black);}
+.book-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:5rem;align-items:start;}
+.venue-perks{margin-top:2rem;display:flex;flex-direction:column;gap:1.2rem;}
+.perk-item{display:flex;gap:1rem;align-items:flex-start;}
+.perk-dot{width:32px;height:32px;border:1px solid var(--crimson-dim);display:flex;align-items:center;justify-content:center;color:var(--crimson);font-size:.8rem;flex-shrink:0;margin-top:.1rem;}
+.perk-title{font-size:.82rem;font-weight:500;color:var(--white);margin-bottom:.2rem;}
+.perk-body{font-size:.78rem;line-height:1.7;color:var(--muted);}
+
+.venue-form{background:var(--surface);border:1px solid var(--border);padding:2.5rem;}
+.venue-form-title{font-family:"Cormorant Garamond",serif;font-size:1.5rem;font-weight:300;color:var(--white);margin-bottom:.4rem;}
+.venue-form-sub{font-size:.78rem;color:var(--muted);margin-bottom:2rem;}
+.form-section-label{font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;color:var(--crimson);margin:1.4rem 0 .8rem;padding-top:1.4rem;border-top:1px solid var(--border-faint);}
+.form-section-label:first-of-type{border-top:none;margin-top:0;padding-top:0;}
+.fg{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.8rem;}
+.fg label{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);}
+.fg input,.fg select,.fg textarea{background:var(--card);border:1px solid rgba(255,255,255,.07);color:var(--white);font-family:"DM Sans",sans-serif;font-size:.85rem;padding:.8rem .9rem;outline:none;transition:border-color .25s;width:100%;resize:vertical;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--crimson);}
+.fg select option{background:var(--card);}
+.fg input::placeholder,.fg textarea::placeholder{color:var(--muted);font-size:.82rem;}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+.char-types{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.8rem;}
+.char-type{position:relative;}
+.char-type input[type=checkbox]{position:absolute;opacity:0;width:0;height:0;}
+.char-type label{display:block;border:1px solid rgba(255,255,255,.08);padding:.55rem .5rem;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);cursor:pointer;text-align:center;transition:all .2s;}
+.char-type input:checked+label{border-color:var(--crimson);color:var(--crimson-light);background:rgba(200,23,78,.08);}
+.form-note{font-size:.72rem;color:var(--muted);line-height:1.6;margin-top:1rem;}
+.form-success{display:none;text-align:center;padding:2rem;background:rgba(200,23,78,.07);border:1px solid var(--crimson-dim);}
+.form-success p{font-family:"Cormorant Garamond",serif;font-size:1.4rem;color:var(--white);margin-bottom:.6rem;}
+.form-success span{font-size:.8rem;color:var(--muted);}
+
+/* TABLE BOOKING */
+#table-booking{background:var(--deep);text-align:center;}
+#table-booking .inner{max-width:680px;margin:0 auto;}
+.table-truth{font-family:"Cormorant Garamond",serif;font-size:clamp(1.2rem,3vw,1.8rem);font-style:italic;color:var(--muted);margin:1.5rem 0 3rem;line-height:1.5;}
+.table-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--border);margin-bottom:3rem;}
+.table-opt{background:var(--deep);padding:2.5rem 1.8rem;transition:background .3s;}
+.table-opt:hover{background:var(--surface);}
+.table-opt-icon{font-size:1.4rem;color:var(--crimson);margin-bottom:1rem;}
+.table-opt-name{font-family:"Cormorant Garamond",serif;font-size:1.2rem;color:var(--white);margin-bottom:.5rem;}
+.table-opt-desc{font-size:.78rem;line-height:1.7;color:var(--muted);}
+
+/* VISIT */
+#visit{background:var(--black);display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+.visit-map{background:var(--surface);border:1px solid var(--border);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.visit-map-inner{text-align:center;}
+.visit-map-label{font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;}
+.visit-map-name{font-family:"Cormorant Garamond",serif;font-size:1.3rem;color:var(--white);}
+.visit-details{display:flex;flex-direction:column;gap:1.8rem;}
+.vd-item{display:flex;gap:1rem;align-items:flex-start;}
+.vd-icon{width:34px;height:34px;border:1px solid var(--crimson-dim);display:flex;align-items:center;justify-content:center;color:var(--crimson);flex-shrink:0;}
+.vd-label{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.25rem;}
+.vd-value{font-size:.86rem;color:var(--white);line-height:1.55;}
+.vd-value a{color:var(--white);text-decoration:none;transition:color .2s;}
+.vd-value a:hover{color:var(--crimson-light);}
+.social-strip{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:.5rem;}
+.social-pill{display:flex;align-items:center;gap:.5rem;border:1px solid rgba(255,255,255,.1);padding:.45rem .9rem;color:var(--muted);text-decoration:none;font-size:.72rem;letter-spacing:.1em;transition:border-color .2s,color .2s;}
+.social-pill:hover{border-color:var(--crimson);color:var(--crimson-light);}
+
+/* FOOTER */
+footer{background:var(--deep);border-top:1px solid var(--border);padding:4rem 5vw 2rem;}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3.5rem;padding-bottom:3.5rem;border-bottom:1px solid var(--border);}
+.footer-logo{font-size:1.2rem;font-weight:600;letter-spacing:.1em;color:var(--crimson);font-family:'Cormorant Garamond',serif;margin-bottom:1.1rem;display:inline-block;}
+.footer-logo span{color:var(--white);}
+.footer-desc{font-size:.8rem;line-height:1.8;color:var(--muted);max-width:270px;}
+.footer-col-title{font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--white);margin-bottom:1.4rem;}
+.footer-links{list-style:none;}
+.footer-links li{margin-bottom:.7rem;}
+.footer-links a{color:var(--muted);text-decoration:none;font-size:.8rem;transition:color .25s;}
+.footer-links a:hover{color:var(--crimson-light);}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+.footer-copy{font-size:.72rem;color:var(--muted);}
+.footer-copy span{color:var(--crimson);}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+.rd1{transition-delay:.1s;}.rd2{transition-delay:.2s;}.rd3{transition-delay:.3s;}
+
+/* ===== SLOT SELECTION STYLES ===== */
+.slot-section{padding:44px 5vw 60px;background:var(--deep);}
+.slot-section .sectitle{font-family:'Playfair Display',serif;font-weight:700;font-size:24px;color:var(--white);margin:0 0 8px;}
+.slot-section .secdesc{font-size:15px;color:var(--text-soft);line-height:1.6;margin:0 0 28px;max-width:600px;}
+.month-block{margin-bottom:30px;}
+.month-label{font-weight:700;font-size:16px;color:var(--white);margin:0 0 14px;padding-bottom:8px;border-bottom:2px solid var(--line);}
+.date-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(148px,1fr));gap:12px;}
+.datecard{border:2px solid var(--line);background:var(--panel);border-radius:10px;padding:16px 14px;text-align:left;transition:all .15s ease;display:flex;align-items:center;gap:12px;}
+.datecard .datebox{flex-shrink:0;text-align:center;min-width:44px;}
+.datecard .dow{font-size:12px;font-weight:700;color:var(--text-mute);text-transform:uppercase;}
+.datecard .dnum{font-family:'Playfair Display',serif;font-weight:800;font-size:26px;line-height:1.1;color:var(--white);}
+.datecard .mon{font-size:12px;font-weight:600;color:var(--text-mute);}
+.datecard .info{flex:1;min-width:0;}
+.datecard .statusline{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;}
+.datecard .statusline .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.datecard .tapme{font-size:12px;color:var(--text-mute);margin-top:2px;}
+.datecard.available{cursor:pointer;}
+.datecard.available:hover{border-color:var(--crimson-light);background:var(--panel-2);box-shadow:0 6px 16px rgba(0,0,0,0.4);}
+.datecard.available .statusline{color:var(--green);}
+.datecard.available .dot{background:var(--green);}
+/* Allow 'pending' to also be clickable (so it behaves like available) */
+.datecard.pending{cursor:pointer;}
+.datecard.pending:hover{border-color:var(--crimson-light);background:var(--panel-2);box-shadow:0 6px 16px rgba(0,0,0,0.4);}
+.datecard.pending .statusline{color:var(--amber);}
+.datecard.pending .dot{background:var(--amber);}
+.datecard.booked{opacity:0.6;cursor:not-allowed;border-color:#555;}
+.datecard.booked .statusline{color:var(--text-mute);}
+.datecard.booked .dot{background:#777;}
+.legend{display:flex;gap:26px;flex-wrap:wrap;margin-top:26px;font-size:14px;color:var(--text-soft);font-weight:500;}
+.legend span{display:inline-flex;align-items:center;gap:8px;}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+.dot.a{background:var(--green);} .dot.b{background:#777;} .dot.p{background:var(--amber);}
+.closing{text-align:center;padding:0 24px 60px;font-size:14px;color:var(--text-soft);font-weight:600;letter-spacing:0.02em;}
+
+/* ---------- Booking Sheet Overlay ---------- */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:40;}
+.overlay.show{opacity:1;pointer-events:auto;}
+.sheet{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:var(--black);border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);z-index:50;}
+.sheet.show{transform:translateX(0);}
+.sheet-header{padding:22px 24px 18px;border-bottom:1px solid var(--line);flex-shrink:0;}
+.sheet-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;}
+.sheet-date-label{font-size:12px;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:0.06em;margin:0 0 2px;}
+.sheet-date{font-family:'Playfair Display',serif;font-weight:700;font-size:22px;color:var(--crimson-light);margin:0;}
+.sheet-close{background:var(--panel);border:1px solid var(--line);color:var(--text);width:36px;height:36px;border-radius:8px;font-size:20px;cursor:pointer;flex-shrink:0;}
+.sheet-close:hover{border-color:var(--crimson-light);}
+.progress{display:flex;align-items:flex-start;gap:2px;}
+.progress-step{flex:1;display:flex;align-items:flex-start;gap:2px;}
+.progress-dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--text-soft);flex-shrink:0;transition:all .2s;}
+.progress-line{flex:1;height:2px;background:var(--line);transition:background .2s;margin-top:13px;}
+.progress-step.done .progress-dot{background:var(--crimson);border-color:var(--crimson);color:#fff;}
+.progress-step.done .progress-line{background:var(--crimson);}
+.progress-step.active .progress-dot{border-color:var(--crimson-light);color:var(--white);background:rgba(194,36,64,0.18);}
+.progress-label{display:block;font-size:11px;font-weight:600;color:var(--text-mute);margin-top:6px;text-align:center;white-space:nowrap;}
+.progress-step.active .progress-label{color:var(--white);}
+.progress-step.done .progress-label{color:var(--text-soft);}
+.progress-dotwrap{display:flex;flex-direction:column;align-items:center;}
+.sheet-body{padding:26px 24px;overflow-y:auto;flex:1;}
+.step-panel{display:none;}
+.step-panel.active{display:block;}
+.step-eyebrow{font-size:12px;font-weight:700;color:var(--crimson-light);text-transform:uppercase;letter-spacing:0.06em;margin:0 0 6px;}
+.step-title{font-family:'Playfair Display',serif;font-weight:700;font-size:21px;color:var(--white);margin:0 0 8px;}
+.step-desc{font-size:15px;color:var(--text-soft);line-height:1.55;margin:0 0 24px;}
+.field{margin-bottom:20px;}
+.field label{display:block;font-size:14px;font-weight:600;color:var(--text);margin-bottom:8px;}
+.field .req{color:var(--crimson-light);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;background:var(--panel);border:1.5px solid var(--line);color:var(--text);border-radius:8px;padding:13px 14px;font-family:'Inter',sans-serif;font-size:15px;font-weight:500;}
+input::placeholder,textarea::placeholder{color:#726c62;font-weight:400;}
+input:focus,textarea:focus{outline:none;border-color:var(--crimson-light);}
+textarea{resize:vertical;min-height:110px;line-height:1.55;}
+.toggle-row{display:flex;gap:10px;}
+.toggle-btn{flex:1;padding:12px;text-align:center;border:1.5px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;color:var(--text-soft);transition:all .15s;}
+.toggle-btn.active{border-color:var(--crimson-light);color:var(--white);background:rgba(185,28,60,0.18);}
+#dj-details{display:none;margin-top:14px;}
+#dj-details.show{display:block;}
+.stepper{display:flex;align-items:center;gap:16px;}
+.stepper button{width:42px;height:42px;background:var(--panel);border:1.5px solid var(--line);color:var(--text);font-size:19px;font-weight:700;cursor:pointer;border-radius:8px;}
+.stepper button:hover{border-color:var(--crimson-light);color:var(--crimson-light);}
+.stepper .val{font-family:'Playfair Display',serif;font-weight:800;font-size:24px;min-width:44px;text-align:center;color:var(--white);}
+.summary{background:var(--panel);border:1.5px solid var(--crimson);border-radius:10px;padding:22px;margin-top:26px;}
+.summary-title{font-size:13px;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:0.04em;margin:0 0 14px;}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;}
+.summary-row:last-of-type{border-bottom:none;}
+.summary-row .label{color:var(--text-soft);font-weight:500;}
+.summary-row .val{font-family:'Playfair Display',serif;font-weight:700;color:var(--white);}
+.summary-row.total{border-top:2px solid var(--crimson);margin-top:6px;padding-top:14px;}
+.summary-row.total .val{color:var(--crimson-light);font-size:20px;}
+.summary-note{font-size:12.5px;color:#8a8378;margin-top:16px;line-height:1.6;}
+.sheet-footer{padding:18px 24px 22px;border-top:1px solid var(--line);flex-shrink:0;display:flex;gap:12px;}
+.btn{flex:1;padding:15px;font-size:14px;font-weight:700;border-radius:8px;cursor:pointer;letter-spacing:0.01em;border:1.5px solid var(--line);background:var(--panel);color:var(--text);}
+.btn:hover{border-color:var(--crimson-light);}
+.btn-primary{background:var(--crimson);border-color:var(--crimson);color:#fff;}
+.btn-primary:hover{background:var(--crimson-light);border-color:var(--crimson-light);}
+.btn-primary:disabled{background:#3a3a3a;border-color:#3a3a3a;color:#888;cursor:not-allowed;}
+.btn[data-hidden="true"]{visibility:hidden;}
+
+/* ===== RECEIPT / CONFIRMATION MODAL ===== */
+.receipt-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);opacity:0;visibility:hidden;transition:all .3s ease;}
+.receipt-modal.show{opacity:1;visibility:visible;}
+.receipt-content{background:var(--deep);border:1px solid var(--crimson);border-radius:16px;max-width:560px;width:100%;padding:40px;max-height:90vh;overflow-y:auto;transform:scale(0.9);transition:transform .3s ease;}
+.receipt-modal.show .receipt-content{transform:scale(1);}
+.receipt-content .checkmark{font-size:48px;color:var(--green);text-align:center;margin-bottom:12px;}
+.receipt-content h2{font-family:'Playfair Display',serif;font-size:28px;color:var(--white);text-align:center;margin-bottom:4px;}
+.receipt-content .sub{text-align:center;color:var(--text-soft);font-size:14px;margin-bottom:24px;}
+.receipt-divider{height:1px;background:var(--line);margin:16px 0;}
+.receipt-row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;color:var(--text-soft);}
+.receipt-row .label{color:var(--muted);}
+.receipt-row .value{color:var(--white);font-weight:500;}
+.receipt-row.highlight .value{color:var(--crimson-light);font-weight:700;}
+.receipt-actions{display:flex;gap:12px;margin-top:24px;}
+.receipt-actions .btn{flex:1;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  #about{grid-template-columns:1fr;gap:3rem;}
+  .book-grid{grid-template-columns:1fr;gap:3rem;}
+  #visit{grid-template-columns:1fr;gap:3rem;}
+  .footer-top{grid-template-columns:1fr 1fr;gap:2rem;}
+  .event-row{grid-template-columns:60px 1fr;gap:1rem;}
+  .event-time-col,.event-price-col{display:none;}
+}
+@media(max-width:768px){
+  .nav-links,.nav-cta{display:none;}
+  .nav-hamburger{display:flex;}
+  .form-row-2{grid-template-columns:1fr;}
+  .char-types{grid-template-columns:1fr 1fr;}
+  .sheet{top:auto;bottom:0;left:0;right:0;width:100%;height:94vh;border-left:none;border-top:1px solid var(--line);border-radius:16px 16px 0 0;transform:translateY(100%);}
+  .sheet.show{transform:translateY(0);}
+  .row2{grid-template-columns:1fr;}
+  .receipt-content{padding:24px;}
+}
+@media(max-width:480px){
+  .footer-top{grid-template-columns:1fr;}
+  .table-options{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo"><img src="Main Logo.png" alt="Official Logo" width="150px"><span>.</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#tickets">Tickets</a></li>
+    <li><a href="#table-booking">Book a Table</a></li>
+    <li><a href="#slot-booking">Book Your Event</a></li>
+    <li><a href="#visit">Find Us</a></li>
+  </ul>
+  <a href="#tickets" class="nav-cta">Get Tickets</a>
+  <button class="nav-hamburger" onclick="toggleMenu()" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-particles" id="particles"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">SamRit Hotel &middot; Cape Coast, Ghana</p>
+    <div class="hero-logo">MEMORIES<span>.</span></div>
+    <p class="hero-location">Fridays &amp; Saturdays &mdash; Doors Open 10PM</p>
+    <div class="hero-divider"></div>
+    <p class="hero-claim">You came for a night. You stayed for the story.</p>
+    <div class="hero-actions">
+      <a href="#tickets" class="btn-primary">Get Your Ticket</a>
+      <a href="#slot-booking" class="btn-ghost">Book Your Event</a>
+    </div>
+    <div class="hero-meta">
+      <div class="hero-meta-item"><span class="hero-meta-label">Location</span><span class="hero-meta-value">SamRit Hotel, Cape Coast</span></div>
+      <div class="hero-meta-item"><span class="hero-meta-label">Nights</span><span class="hero-meta-value">Friday &amp; Saturday</span></div>
+      <div class="hero-meta-item"><span class="hero-meta-label">Doors</span><span class="hero-meta-value">10PM Sharp</span></div>
+    </div>
+  </div>
+  <div class="hero-scroll"><span class="scroll-label">Explore</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div>
+    <p class="section-label reveal">The Only One of Its Kind</p>
+    <h2 class="section-title reveal rd1">Cape Coast finally has <em>the night it deserves</em></h2>
+    <div class="rule reveal rd2"></div>
+    <p class="section-body reveal rd2">Memories is what happens when Presidential Palace grows up. Built inside SamRit Hotel and reborn with a single obsession: give Cape Coast a night club experience so good, people stop comparing us to Accra.</p>
+    <p class="section-body reveal rd3" style="margin-top:1rem;">The best DJs in the region. A crowd that came to actually enjoy themselves. A floor that does not lie. And one rule above all: <em style="color:var(--white);">some nights are forever</em> &mdash; this is one of them.</p>
+    <ul class="truth-list reveal rd3">
+      <li>Ghana&rsquo;s coast, curated &mdash; Afrobeats, Amapiano, Afro house, hip-hop, all in one room</li>
+      <li>No velvet rope theatre &mdash; book a table and own your night legitimately</li>
+      <li>Dedicated smokers area so the floor stays clean and the energy stays up</li>
+      <li>Security that protects the vibe, not just the door</li>
+      <li>Strict dress code &mdash; because the room you walk into should feel like it means something</li>
+    </ul>
+    <div style="margin-top:2rem;" class="reveal rd3"><a href="#events" class="btn-primary">See What&rsquo;s On</a></div>
+  </div>
+  <div class="about-visual reveal rd2">
+    <div class="av-big">
+      <div class="av-big-num">2</div>
+      <div class="av-big-label">Nights a week &mdash; Friday &amp; Saturday</div>
+    </div>
+    <div class="av-row">
+      <div class="av-cell"><div class="av-cell-num">10PM</div><div class="av-cell-label">Doors Open</div></div>
+      <div class="av-cell"><div class="av-cell-num">&#8734;</div><div class="av-cell-label">Memories Made</div></div>
+      <div class="av-cell"><div class="av-cell-num">&#9834;</div><div class="av-cell-label">Best DJs in the Region</div></div>
+      <div class="av-cell"><div class="av-cell-num">1</div><div class="av-cell-label">Standard &mdash; Unmatched</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS 
+<section id="events">
+  <div class="events-header">
+    <div>
+      <p class="section-label reveal">June 2026 &mdash; Event Lineup</p>
+      <h2 class="section-title reveal rd1">Pick your <em>night</em></h2>
+    </div>
+    <div class="month-badge reveal rd2">JULY</div>
+  </div>
+
+  <div class="events-list">
+    <div class="event-row reveal">
+      <div class="event-date-col"><div class="event-day-num">31</div><div class="event-day-name">July &middot; Fri</div></div>
+      <div>
+        <div class="event-tag">Night Culture &times; Agent Paul Fynn</div>
+        <div class="event-name">DND</div>
+        <div class="event-by">Presented by <span>Night Culture &amp; Agent Paul Fynn</span></div>
+      </div>
+      <div class="event-time-col"><div class="event-time">4:00 PM - 11:00 PM</div><div class="event-venue">Memories &mdash; SamRit Hotel</div></div>
+      <div class="event-price-col">
+        <a href="dnd.html" class="event-cta">Get Ticket &rarr;</a>
+      </div>
+    </div>
+  </div> -->
+</section>
+
+<!-- TICKETS -->
+<section id="tickets">
+  <div class="tickets-content">
+    <div class="tickets-intro reveal">
+      <p class="section-label" style="text-align:center;">Secure Your Spot</p>
+      <h2 class="section-title rd1" style="text-align:center;">Do not wait for <em>the gate price</em></h2>
+      <p class="section-body rd2" style="text-align:center;margin:0 auto;">Advance tickets sell out. The crowd you want to be part of buys ahead. Get in, skip the queue, pay less. Simple.</p>
+    </div>
+    <!-- <div class="tickets-grid">
+
+      <div class="ticket-card reveal">
+        <div class="ticket-card-top">
+          <div><div class="ticket-card-date">31<sup style="font-size:1rem;">st</sup></div><div class="ticket-card-day">July &middot; Friday</div></div>
+        </div>
+        <div class="ticket-card-body">
+          <div class="ticket-event-name">DND</div>
+          <p class="ticket-event-desc">Night Culture &amp; Agent Paul Fynn take over. The kind of night where your phone stays in your pocket because the floor is too good to leave.</p>
+          <div class="ticket-perforated">
+            <span class="ticket-meta">4:00 PM - 11:00 PM &mdash; Memories</span>
+            <a href="dnd.html" class="btn-primary" style="font-size:.65rem;padding:.55rem 1.1rem;">Book Now</a>
+          </div>
+        </div>
+      </div>
+
+    </div>-->
+
+    <div class="reveal" style="text-align:center;margin-top:3rem;padding:2rem;border:1px solid var(--border);max-width:560px;margin-left:auto;margin-right:auto;">
+      <p class="section-label" style="text-align:center;">To Purchase Tickets</p>
+      <p style="font-size:.9rem;line-height:1.8;color:var(--muted);margin-bottom:1.2rem;">Call or WhatsApp us directly. Quote the event name and your number of tickets. Payment confirms your spot.</p>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;">
+        <a href="tel:+233547180023" class="btn-primary">+233 54 718 0023</a>
+      </div>
+      <p style="font-size:.72rem;color:var(--muted);margin-top:1rem;letter-spacing:.1em;">memoriesnightclub1@gmail.com</p>
+    </div>
+  </div>
+</section>
+
+<!-- TABLE BOOKING -->
+<section id="table-booking">
+  <div class="inner">
+    <p class="section-label reveal">Seating at Memories</p>
+    <h2 class="section-title reveal rd1">A table is a <em>privilege, not a right</em></h2>
+    <p class="table-truth reveal rd2">&ldquo;There is no VIP lounge. There is just the room &mdash; and those who chose to own their corner of it.&rdquo;</p>
+    <p class="section-body reveal rd2" style="margin:0 auto 3rem;text-align:center;">Book ahead. Sit where the room can see you. Your own bottles, your own space, your own night. That is the Memories table experience.</p>
+    <div class="table-options reveal rd2">
+      <div class="table-opt">
+        <div class="table-opt-icon">&#9671;</div>
+        <div class="table-opt-name">Standard Table</div>
+        <p class="table-opt-desc">Reserved seating for your group with bottle service. Priority entry. Dedicated floor host. The room notices who booked ahead.</p>
+      </div>
+      <div class="table-opt">
+        <div class="table-opt-icon">&#10022;</div>
+        <div class="table-opt-name">Premium Table</div>
+        <p class="table-opt-desc">Floor-side position with the best sightlines in the venue. Multiple bottles. The kind of table that signals to the room you came prepared.</p>
+      </div>
+      <div class="table-opt">
+        <div class="table-opt-icon">&#9834;</div>
+        <div class="table-opt-name">Birthday Package</div>
+        <p class="table-opt-desc">Your night, fully set up. D&eacute;cor, dedicated host, special mention from the DJ, bottles ready. You just need to show up.</p>
+      </div>
+    </div>
+    <div class="reveal" style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="tel:+233547180023" class="btn-primary">Book a Table Now</a>
+      <a href="mailto:memoriesnightclub1@gmail.com" class="btn-ghost">Email Us</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SLOT SELECTION / EVENT BOOKING SECTION ===== -->
+<section id="slot-booking" class="slot-section">
+  <div style="max-width:900px;margin:0 auto;">
+    <h2 class="sectitle">Choose Your Night</h2>
+    <p class="secdesc">Memories operates Fridays and Saturdays. Tap an available date to open your booking form — nothing is confirmed until Memories reviews your submission.</p>
+    <div id="calendar"></div>
+    <div class="legend">
+      <span><i class="dot a"></i>Available — tap to book</span>
+      <span><i class="dot b"></i>Booked</span>
+      <span><i class="dot p"></i>Pending confirmation</span>
+    </div>
+  </div>
+</section>
+
+<!-- ---------- Booking Sheet ---------- -->
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-header">
+    <div class="sheet-top">
+      <div>
+        <p class="sheet-date-label">Booking for</p>
+        <p class="sheet-date" id="sheet-date">—</p>
+      </div>
+      <button class="sheet-close" onclick="closeSheet()" aria-label="Close">×</button>
+    </div>
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div class="sheet-body">
+    <div class="step-panel active" data-step="1">
+      <p class="step-eyebrow">Step 1 of 4</p>
+      <h3 class="step-title">Organiser Details</h3>
+      <p class="step-desc">Tell us who's bringing the night to life.</p>
+      <div class="row2">
+        <div class="field"><label>Organiser / Company Name <span class="req">*</span></label><input type="text" id="org-name" placeholder="e.g. Coastline Events"></div>
+        <div class="field"><label>Contact Person <span class="req">*</span></label><input type="text" id="contact-person" placeholder="Full name"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>Email <span class="req">*</span></label><input type="email" id="org-email" placeholder="you@example.com"></div>
+        <div class="field"><label>Phone / WhatsApp <span class="req">*</span></label><input type="tel" id="org-phone" placeholder="+233 ..."></div>
+      </div>
+    </div>
+
+    <div class="step-panel" data-step="2">
+      <p class="step-eyebrow">Step 2 of 4</p>
+      <h3 class="step-title">Event Concept</h3>
+      <p class="step-desc">Describe the theme, vibe, and experience you're planning. This is what Memories reviews when deciding to confirm your date.</p>
+      <div class="field">
+        <label>Concept Description <span class="req">*</span></label>
+        <textarea id="concept-desc" placeholder="Describe your event concept — theme, target crowd, format of the night, expected atmosphere..."></textarea>
+      </div>
+    </div>
+
+    <div class="step-panel" data-step="3">
+      <p class="step-eyebrow">Step 3 of 4</p>
+      <h3 class="step-title">DJs, MCs & Special Requests</h3>
+      <p class="step-desc">Let us know who's on the decks and mic, and flag anything else we should prepare for.</p>
+      <div class="field">
+        <label>Bringing external DJs or MCs?</label>
+        <div class="toggle-row">
+          <div class="toggle-btn" id="dj-yes" onclick="setDJ(true)">Yes</div>
+          <div class="toggle-btn active" id="dj-no" onclick="setDJ(false)">No</div>
+        </div>
+        <div id="dj-details">
+          <textarea id="dj-details-text" placeholder="Names, roles (DJ/MC/performer), and any technical or logistical requirements..."></textarea>
+        </div>
+      </div>
+      <div class="field">
+        <label>Special Requests</label>
+        <textarea id="special-requests" placeholder="Décor, stage setup, sponsor branding, security needs, anything else..."></textarea>
+      </div>
+    </div>
+
+    <div class="step-panel" data-step="4">
+      <p class="step-eyebrow">Step 4 of 4</p>
+      <h3 class="step-title">Tables & Gate Attendance</h3>
+      <p class="step-desc">Estimate your numbers so we can project the revenue split. Final figures are settled against actuals on the night.</p>
+      <div class="row2">
+        <div class="field">
+          <label>Tables (GHS 3,000 minimum each)</label>
+          <div class="stepper">
+            <button onclick="changeVal('tables',-1)">−</button>
+            <span class="val" id="tables">0</span>
+            <button onclick="changeVal('tables',1)">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Est. Gate Attendance (GHS 50 / head)</label>
+          <div class="stepper">
+            <button onclick="changeVal('gate',-25)">−</button>
+            <span class="val" id="gate">0</span>
+            <button onclick="changeVal('gate',25)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary">
+        <p class="summary-title">Estimated Revenue Split</p>
+        <div class="summary-row"><span class="label">Projected gate revenue</span><span class="val" id="s-gate-total">GHS 0</span></div>
+        <div class="summary-row"><span class="label">— Memories share (30%)</span><span class="val" id="s-gate-club">GHS 0</span></div>
+        <div class="summary-row"><span class="label">— Organiser share (70%)</span><span class="val" id="s-gate-org">GHS 0</span></div>
+        <div class="summary-row"><span class="label">Projected table revenue</span><span class="val" id="s-table-total">GHS 0</span></div>
+        <div class="summary-row"><span class="label">— Memories share (90%)</span><span class="val" id="s-table-club">GHS 0</span></div>
+        <div class="summary-row"><span class="label">— Organiser share (10%)</span><span class="val" id="s-table-org">GHS 0</span></div>
+        <div class="summary-row total"><span class="label">Organiser payout, estimated</span><span class="val" id="s-org-total">GHS 0</span></div>
+        <p class="summary-note">Memories reserves 30 complimentary gate passes per event; these are honoured at no charge and do not reduce the organiser's share. Figures above are estimates for planning only and are settled against actual gate and table receipts after the event.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-footer">
+    <button class="btn" id="backBtn" onclick="prevStep()" data-hidden="true">Back</button>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">Continue</button>
+  </div>
+</div>
+
+<!-- ===== RECEIPT / CONFIRMATION MODAL ===== -->
+<div class="receipt-modal" id="receiptModal">
+  <div class="receipt-content">
+    <div class="checkmark">✓</div>
+    <h2>Booking Request Submitted</h2>
+    <p class="sub">Your event proposal has been received and is pending review.</p>
+    <div class="receipt-divider"></div>
+    <div id="receiptDetails">
+      <div class="receipt-row"><span class="label">Event Date</span><span class="value" id="receipt-date">—</span></div>
+      <div class="receipt-row"><span class="label">Organiser</span><span class="value" id="receipt-organiser">—</span></div>
+      <div class="receipt-row"><span class="label">Contact</span><span class="value" id="receipt-contact">—</span></div>
+      <div class="receipt-row"><span class="label">Email</span><span class="value" id="receipt-email">—</span></div>
+      <div class="receipt-row"><span class="label">Phone</span><span class="value" id="receipt-phone">—</span></div>
+      <div class="receipt-row"><span class="label">Tables Booked</span><span class="value" id="receipt-tables">0</span></div>
+      <div class="receipt-row"><span class="label">Est. Gate Attendance</span><span class="value" id="receipt-gate">0</span></div>
+      <div class="receipt-row highlight"><span class="label">Est. Organiser Payout</span><span class="value" id="receipt-payout">GHS 0</span></div>
+    </div>
+    <div class="receipt-divider"></div>
+    <p style="font-size:13px;color:var(--text-mute);text-align:center;line-height:1.6;">
+      A confirmation email has been sent to your address.<br>
+      Our team will review your proposal and reach out within 48 hours via WhatsApp or email.
+    </p>
+    <div class="receipt-actions">
+      <button class="btn btn-primary" onclick="closeReceipt()">Done</button>
+      <button class="btn" onclick="window.location.href='#slot-booking'">Book Another Date</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOST AN EVENT -->
+<section id="book-venue">
+  <div class="book-grid">
+    <div>
+      <p class="section-label reveal">For Event Organisers</p>
+      <h2 class="section-title reveal rd1">Host your event where <em>Cape Coast actually shows up</em></h2>
+      <div class="rule reveal rd2"></div>
+      <p class="section-body reveal rd2">Memories is Cape Coast&rsquo;s most active event floor. If you are producing a night worth talking about, this is where it belongs. We provide the venue, the sound, the floor, and the crowd infrastructure. You bring the vision.</p>
+      <div class="venue-perks reveal rd3">
+        <div class="perk-item">
+          <div class="perk-dot">&#9671;</div>
+          <div><div class="perk-title">Professional Sound System</div><div class="perk-body">Fully equipped DJ booth, premium sound rig, and lighting setup ready for your production.</div></div>
+        </div>
+        <div class="perk-item">
+          <div class="perk-dot">&#10022;</div>
+          <div><div class="perk-title">Available Fridays &amp; Saturdays</div><div class="perk-body">Slot your event into a date that fits. We work around your plan, not the other way around.</div></div>
+        </div>
+        <div class="perk-item">
+          <div class="perk-dot">&#9834;</div>
+          <div><div class="perk-title">Built-in Crowd, Real Venue</div><div class="perk-body">Memories has an audience. Your event lands in a space with existing loyalty and foot traffic in Cape Coast.</div></div>
+        </div>
+        <div class="perk-item">
+          <div class="perk-dot">&#9685;</div>
+          <div><div class="perk-title">Bar, Security &amp; Operations</div><div class="perk-body">Full bar team, trained security, and venue operations handled. You focus entirely on the night itself.</div></div>
+        </div>
+        <div style="margin-top:2rem;">
+          <a href="#slot-booking" class="btn-primary">Check Availability &amp; Book</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="venue-form reveal rd2">
+      <div class="venue-form-title">Submit Your Event Proposal</div>
+      <div class="venue-form-sub">Fill in the details below. We review every submission within 48 hours and respond via WhatsApp or email.</div>
+
+      <div id="venue-form-fields">
+        <div class="form-section-label">Your Information</div>
+        <div class="form-row-2">
+          <div class="fg"><label>First Name</label><input type="text" id="vf-fname" placeholder="Your first name"></div>
+          <div class="fg"><label>Last Name</label><input type="text" id="vf-lname" placeholder="Your surname"></div>
+        </div>
+        <div class="fg"><label>Phone / WhatsApp</label><input type="tel" id="vf-phone" placeholder="+233 XX XXX XXXX"></div>
+        <div class="fg"><label>Email Address</label><input type="email" id="vf-email" placeholder="you@email.com"></div>
+        <div class="fg"><label>Instagram Handle</label><input type="text" id="vf-ig" placeholder="@yourhandle"></div>
+
+        <div class="form-section-label">Event Details</div>
+        <div class="fg"><label>Event Name</label><input type="text" id="vf-name" placeholder="What is the name of your event?"></div>
+        <div class="form-row-2">
+          <div class="fg"><label>Preferred Date</label><input type="date" id="vf-date"></div>
+          <div class="fg"><label>Alternate Date</label><input type="date" id="vf-date2"></div>
+        </div>
+        <div class="form-row-2">
+          <div class="fg"><label>Expected Doors Time</label>
+            <select id="vf-time"><option value="">Select</option><option>9:00 PM</option><option>10:00 PM</option><option>11:00 PM</option></select>
+          </div>
+          <div class="fg"><label>Expected Attendance</label>
+            <select id="vf-size"><option value="">Estimate</option><option>Under 100</option><option>100 &mdash; 200</option><option>200 &mdash; 350</option><option>350+</option></select>
+          </div>
+        </div>
+
+        <div class="form-section-label">Event Character</div>
+        <p style="font-size:.68rem;color:var(--muted);margin-bottom:.8rem;letter-spacing:.05em;">Select all that describe your event</p>
+        <div class="char-types">
+          <div class="char-type"><input type="checkbox" id="ct1"><label for="ct1">Afrobeats</label></div>
+          <div class="char-type"><input type="checkbox" id="ct2"><label for="ct2">Amapiano</label></div>
+          <div class="char-type"><input type="checkbox" id="ct3"><label for="ct3">Hip-Hop / R&amp;B</label></div>
+          <div class="char-type"><input type="checkbox" id="ct4"><label for="ct4">All-Genre</label></div>
+          <div class="char-type"><input type="checkbox" id="ct5"><label for="ct5">Campus / Student</label></div>
+          <div class="char-type"><input type="checkbox" id="ct6"><label for="ct6">Corporate / Brand</label></div>
+          <div class="char-type"><input type="checkbox" id="ct7"><label for="ct7">Birthday / Private</label></div>
+          <div class="char-type"><input type="checkbox" id="ct8"><label for="ct8">Launch Event</label></div>
+          <div class="char-type"><input type="checkbox" id="ct9"><label for="ct9">Other</label></div>
+        </div>
+
+        <div class="form-section-label">Describe Your Event</div>
+        <div class="fg"><label>Event Concept</label><textarea id="vf-concept" rows="4" placeholder="Tell us what makes this night different. Who is it for? What is the energy? What do you want people to feel when they leave?"></textarea></div>
+        <div class="fg"><label>DJs / Performers Confirmed (if any)</label><input type="text" id="vf-acts" placeholder="List any confirmed DJs, MCs, or live acts"></div>
+        <div class="fg"><label>Ticket Price You Plan to Charge</label><input type="text" id="vf-price" placeholder="e.g. GHS 40 advance / GHS 60 gate"></div>
+        <div class="fg"><label>Anything Else We Should Know</label><textarea id="vf-extra" rows="3" placeholder="Sponsorships, media partners, special requirements..."></textarea></div>
+
+        <button class="btn-primary" style="width:100%;margin-top:.5rem;" onclick="submitVenueForm()">Submit Proposal</button>
+        <p class="form-note">By submitting you agree to a review call with the Memories team before any date is confirmed. Available dates are Fridays and Saturdays only. Doors open no earlier than 9:00 PM.</p>
+      </div>
+
+      <div class="form-success" id="venue-success">
+        <p>Proposal Received</p>
+        <span>We will review your submission and reach out within 48 hours via WhatsApp or email. Check your messages.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISIT -->
+<section id="visit">
+  <div class="visit-map">
+    <div class="visit-map-inner">
+      <div class="visit-map-label">We Are At</div>
+      <div class="visit-map-name">SamRit Hotel<br>Cape Coast, Ghana</div>
+      <div style="margin-top:1rem;font-size:.72rem;color:var(--crimson);letter-spacing:.15em;text-transform:uppercase;">Fridays &amp; Saturdays Only</div>
+    </div>
+    <div style="position:absolute;bottom:1rem;right:1rem;">
+      <a href="https://maps.google.com?q=SamRit+Hotel+Cape+Coast+Ghana" target="_blank" class="btn-ghost" style="font-size:.65rem;padding:.45rem .9rem;">Open in Maps &rarr;</a>
+    </div>
+  </div>
+
+  <div class="visit-details">
+    <p class="section-label reveal">Plan Your Night</p>
+    <h2 class="section-title reveal rd1">Everything you <em>need to know</em></h2>
+
+    <div class="vd-item reveal rd1">
+      <div class="vd-icon">&#9675;</div>
+      <div><div class="vd-label">Location</div><div class="vd-value">SamRit Hotel, Cape Coast<br>Central Region, Ghana</div></div>
+    </div>
+    <div class="vd-item reveal rd2">
+      <div class="vd-icon">&#9719;</div>
+      <div><div class="vd-label">When We Open</div><div class="vd-value">Every Friday &amp; Saturday<br>Doors: 10:00 PM sharp</div></div>
+    </div>
+    <div class="vd-item reveal rd2">
+      <div class="vd-icon">&#9633;</div>
+      <div>
+        <div class="vd-label">Reservations &amp; Tickets</div>
+        <div class="vd-value">
+          <a href="tel:+233547180023">+233 54 718 0023</a><br>
+          <a href="mailto:memoriesnightclub1@gmail.com">memoriesnightclub1@gmail.com</a>
+        </div>
+      </div>
+    </div>
+    <div class="vd-item reveal rd3">
+      <div class="vd-icon">&#9670;</div>
+      <div>
+        <div class="vd-label">House Rules</div>
+        <div class="vd-value">Strict dress code &mdash; Drink responsibly<br>Respect the DJ &mdash; Security is always present</div>
+      </div>
+    </div>
+
+    <div class="reveal rd3">
+      <div class="vd-label" style="margin-bottom:.8rem;">Follow the Night</div>
+      <div class="social-strip">
+        <a href="https://instagram.com/memoriesnightclub.gh" target="_blank" class="social-pill">&#9670; Instagram &mdash; @memoriesnightclub.gh</a>
+        <a href="https://tiktok.com/@memoriesnightclub.gh" target="_blank" class="social-pill">&#9670; TikTok &mdash; @memoriesnightclub.gh</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo"><img src="Main Logo.png" alt="Official Logo" width="150px"><span>.</span></div>
+      <p class="footer-desc">The reborn Presidential Palace at SamRit Hotel. Cape Coast&rsquo;s ultimate night club experience &mdash; best DJs, proper service, and the kind of nights that stay with you.</p>
+      <div class="social-strip" style="margin-top:1.2rem;">
+        <a href="https://instagram.com/memoriesnightclub.gh" target="_blank" class="social-pill" style="font-size:.65rem;">IG</a>
+        <a href="https://tiktok.com/@memoriesnightclub.gh" target="_blank" class="social-pill" style="font-size:.65rem;">TK</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Navigate</div>
+      <ul class="footer-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#tickets">Buy Tickets</a></li>
+        <li><a href="#table-booking">Book a Table</a></li>
+        <li><a href="#slot-booking">Book Your Event</a></li>
+        <li><a href="#visit">Find Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">July Lineup</div>
+      <ul class="footer-links">
+        <li><a href="#tickets">31st &mdash; DND</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Contact</div>
+      <ul class="footer-links">
+        <li><a href="tel:+233547180023">+233 54 718 0023</a></li>
+        <li><a href="mailto:memoriesnightclub1@gmail.com">memoriesnightclub1@gmail.com</a></li>
+        <li><a href="#">SamRit Hotel, Cape Coast</a></li>
+        <li><a href="#">Fri &amp; Sat &mdash; Doors 10PM</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">&copy; 2026 <span>Memories Night Club</span>. SamRit Hotel, Cape Coast, Ghana. All rights reserved.</p>
+    <p class="footer-copy" style="font-style:italic;font-family:'Cormorant Garamond',serif;font-size:.85rem;">Some nights are forever.</p>
+  </div>
+</footer>
+
+<script>
+// ================================================================
+// FIREBASE CONFIG
+// ================================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyCkhFjqfTqCIg9ic5Qh63XfWVT4tGWuzpM",
+  authDomain: "memoriesnightclub-2717f.firebaseapp.com",
+  projectId: "memoriesnightclub-2717f",
+  storageBucket: "memoriesnightclub-2717f.firebasestorage.app",
+  messagingSenderId: "143491627943",
+  appId: "1:143491627943:web:7cb70bfabdefda7e8a5482",
+  measurementId: "G-9RQQCZ7EVD"
+};
+
+let db;
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  db.enablePersistence().catch(err => console.warn('Firestore persistence:', err));
+  console.log('✅ Firebase initialized');
+} catch (e) {
+  console.warn('⚠️ Firebase not available. Bookings will work in demo mode.');
+}
+
+// ================================================================
+// RESEND CONFIG – replace with your credentials
+// ================================================================
+const RESEND_API_KEY = "re_ekNSgVrX_AhPMzR763XU6szWbAS747dZw"; // Your Resend API key
+const SENDER_EMAIL = "onboarding@resend.dev"; // Or your verified domain email
+
+// ================================================================
+// No EmailJS – we use Resend only
+// ================================================================
+
+// ===== PARTICLES =====
+const pc = document.getElementById("particles");
+for(let i=0;i<20;i++){
+  const p=document.createElement("div");
+  p.className="particle";
+  p.style.left=Math.random()*100+"%";
+  p.style.bottom="-10px";
+  p.style.animationDuration=(7+Math.random()*10)+"s";
+  p.style.animationDelay=(Math.random()*9)+"s";
+  const s=(1+Math.random()*3)+"px";
+  p.style.width=s;p.style.height=s;
+  p.style.background=Math.random()>.5?"#C8174E":"#E01F5A";
+  pc.appendChild(p);
+}
+
+// ===== NAV SCROLL =====
+const nb=document.getElementById("navbar");
+window.addEventListener("scroll",()=>nb.classList.toggle("scrolled",window.scrollY>60));
+
+// ===== MOBILE MENU =====
+function toggleMenu(){
+  const l=document.querySelector(".nav-links");
+  if(!l)return;
+  const open=l.style.display==="flex";
+  l.style.cssText=open?"":"display:flex;flex-direction:column;position:fixed;top:65px;left:0;right:0;background:#08070D;padding:2rem 5vw;gap:1.4rem;border-bottom:1px solid rgba(200,23,78,.2);z-index:99;";
+}
+
+document.querySelectorAll('.nav-links a').forEach(link => {
+  link.addEventListener('click', () => {
+    const menu = document.querySelector('.nav-links');
+    if(menu.style.display === 'flex') menu.style.display = '';
+  });
+});
+
+// ===== SCROLL REVEAL =====
+const revs=document.querySelectorAll(".reveal");
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");obs.unobserve(e.target);}});
+},{threshold:.1});
+revs.forEach(r=>obs.observe(r));
+
+// ===== VENUE FORM SUBMIT =====
+function submitVenueForm(){
+  const fname=document.getElementById("vf-fname").value.trim();
+  const phone=document.getElementById("vf-phone").value.trim();
+  const ename=document.getElementById("vf-name").value.trim();
+  if(!fname||!phone||!ename){alert("Please fill in at least your name, phone number, and event name.");return;}
+  document.getElementById("venue-form-fields").style.display="none";
+  document.getElementById("venue-success").style.display="block";
+}
+
+// ================================================================
+//  SLOT SELECTION - STRICT PAST DATE FILTERING + REAL-TIME SYNC
+// ================================================================
+
+const monthMap = { "Jan":0, "Feb":1, "Mar":2, "Apr":3, "May":4, "Jun":5,
+                   "Jul":6, "Aug":7, "Sep":8, "Oct":9, "Nov":10, "Dec":11 };
+
+function getToday() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
+function isPastDate(day, month) {
+  const today = getToday();
+  const dateObj = new Date(2026, monthMap[month], day);
+  return dateObj < today;
+}
+
+function isFutureDate(day, month) {
+  return !isPastDate(day, month);
+}
+
+function getFutureDates(data) {
+  return data.filter(item => isFutureDate(item.n, item.m));
+}
+
+// ----- Date Data (base) -----
+const dateData = [
+  {d:"Fri", n:4, m:"Sep", status:"booked", note:"72 Hours"},
+  {d:"Sat", n:5, m:"Sep", status:"booked", note:"72 Hours"},
+  {d:"Fri", n:11, m:"Sep", status:"available"},
+  {d:"Sat", n:12, m:"Sep", status:"available"},
+  {d:"Fri", n:18, m:"Sep", status:"available"},
+  {d:"Sat", n:19, m:"Sep", status:"available"},
+  {d:"Fri", n:25, m:"Sep", status:"available"},
+  {d:"Sat", n:26, m:"Sep", status:"available"},
+  {d:"Fri", n:2, m:"Oct", status:"available"},
+  {d:"Sat", n:3, m:"Oct", status:"available"},
+  {d:"Fri", n:9, m:"Oct", status:"available"},
+  {d:"Sat", n:10, m:"Oct", status:"available"},
+  {d:"Fri", n:16, m:"Oct", status:"available"},
+  {d:"Sat", n:17, m:"Oct", status:"available"},
+  {d:"Fri", n:23, m:"Oct", status:"available"},
+  {d:"Sat", n:24, m:"Oct", status:"available"},
+  {d:"Fri", n:30, m:"Oct", status:"available"},
+  {d:"Sat", n:31, m:"Oct", status:"available"},
+  {d:"Fri", n:6, m:"Nov", status:"available"},
+  {d:"Sat", n:7, m:"Nov", status:"available"},
+  {d:"Fri", n:13, m:"Nov", status:"available"},
+  {d:"Sat", n:14, m:"Nov", status:"available"},
+  {d:"Fri", n:20, m:"Nov", status:"available"},
+  {d:"Sat", n:21, m:"Nov", status:"available"},
+  {d:"Fri", n:27, m:"Nov", status:"available"},
+  {d:"Sat", n:28, m:"Nov", status:"available"},
+  {d:"Fri", n:4, m:"Dec", status:"available"},
+  {d:"Sat", n:5, m:"Dec", status:"available"},
+  {d:"Fri", n:11, m:"Dec", status:"available"},
+  {d:"Sat", n:12, m:"Dec", status:"available"},
+  {d:"Fri", n:18, m:"Dec", status:"available"},
+  {d:"Sat", n:19, m:"Dec", status:"available"},
+  {d:"Fri", n:25, m:"Dec", status:"pending", note:"Holiday — TBC"},
+  {d:"Sat", n:26, m:"Dec", status:"pending", note:"Holiday — TBC"},
+];
+
+const months = ["Sep","Oct","Nov","Dec"];
+const monthNames = {Sep:"September 2026", Oct:"October 2026", Nov:"November 2026", Dec:"December 2026"};
+const cal = document.getElementById("calendar");
+let selectedDate = null;
+let selectedDateObj = null;
+let dateUnsubscribe = null;
+
+// ----- Merge Firestore data -----
+function mergeDateStatuses(firestoreDocs) {
+  firestoreDocs.forEach(doc => {
+    const data = doc.data();
+    const idx = dateData.findIndex(d => 
+      d.d === data.day && d.n === data.date && d.m === data.month
+    );
+    if (idx !== -1) {
+      dateData[idx].status = data.status || 'available';
+      dateData[idx].note = data.note || '';
+    }
+  });
+}
+
+// ----- Render calendar -----
+function renderCalendar() {
+  const futureDates = getFutureDates(dateData);
+  cal.innerHTML = '';
+
+  if (futureDates.length === 0) {
+    const msg = document.createElement("p");
+    msg.style.color = "var(--text-mute)";
+    msg.style.textAlign = "center";
+    msg.style.padding = "2rem";
+    msg.textContent = "No upcoming dates available for booking.";
+    cal.appendChild(msg);
+    return;
+  }
+
+  const grouped = {};
+  futureDates.forEach(item => {
+    if (!grouped[item.m]) grouped[item.m] = [];
+    grouped[item.m].push(item);
+  });
+
+  Object.keys(grouped).forEach(m => {
+    const block = document.createElement("div");
+    block.className = "month-block";
+    const label = document.createElement("div");
+    label.className = "month-label";
+    label.textContent = monthNames[m] || m + " 2026";
+    block.appendChild(label);
+    const grid = document.createElement("div");
+    grid.className = "date-grid";
+    grouped[m].forEach(x => {
+      const card = document.createElement("div");
+      card.className = "datecard " + x.status;
+      const key = x.d + " " + x.n + " " + x.m;
+      const statusLabel = x.status === "available" ? "Available" : (x.status === "booked" ? "Booked" : "Pending");
+      const tapLine = x.status === "available" || x.status === "pending" ? `<div class="tapme">Tap to book →</div>` : 
+                      (x.note ? `<div class="tapme">${x.note}</div>` : `<div class="tapme">Not available</div>`);
+      card.innerHTML = `
+        <div class="datebox"><div class="dow">${x.d}</div><div class="dnum">${x.n}</div><div class="mon">${x.m}</div></div>
+        <div class="info">
+          <div class="statusline"><span class="dot"></span>${statusLabel}</div>
+          ${tapLine}
+        </div>`;
+      
+      // Allow both 'available' and 'pending' to be clickable
+      if (x.status === "available" || x.status === "pending") {
+        card.addEventListener("click", () => openSheet(key, x));
+      } else {
+        card.style.cursor = "not-allowed";
+      }
+      grid.appendChild(card);
+    });
+    block.appendChild(grid);
+    cal.appendChild(block);
+  });
+}
+
+// ----- Real-time listener for eventDates -----
+function listenToDates() {
+  if (!db) {
+    console.warn('⚠️ Firebase not available, using static dates.');
+    renderCalendar();
+    return;
+  }
+  if (dateUnsubscribe) {
+    dateUnsubscribe();
+    dateUnsubscribe = null;
+  }
+  dateUnsubscribe = db.collection('eventDates')
+  .onSnapshot((snapshot) => {
+    if (!snapshot.empty) {
+      mergeDateStatuses(snapshot.docs);
+      console.log('✅ Calendar updated from Firestore');
+    } else {
+      console.log('📝 No dates in Firestore, using local static data.');
+    }
+    renderCalendar();
+  }, (error) => {
+    console.warn('⚠️ Real-time listener error:', error);
+    renderCalendar();
+  });
+}
+
+// Start listening
+listenToDates();
+
+// ----- Booking Sheet Logic (unchanged) -----
+const TOTAL_STEPS = 4;
+const STEP_LABELS = ["Details", "Concept", "Talent", "Numbers"];
+let currentStep = 1;
+const progressEl = document.getElementById("progress");
+function renderProgress() {
+  progressEl.innerHTML = "";
+  for (let i = 1; i <= TOTAL_STEPS; i++) {
+    const stepWrap = document.createElement("div");
+    stepWrap.className = "progress-step" + (i < currentStep ? " done" : "") + (i === currentStep ? " active" : "");
+    const dotwrap = document.createElement("div");
+    dotwrap.className = "progress-dotwrap";
+    const dot = document.createElement("div");
+    dot.className = "progress-dot";
+    dot.textContent = i < currentStep ? "✓" : i;
+    const label = document.createElement("div");
+    label.className = "progress-label";
+    label.textContent = STEP_LABELS[i - 1];
+    dotwrap.appendChild(dot);
+    dotwrap.appendChild(label);
+    stepWrap.appendChild(dotwrap);
+    if (i < TOTAL_STEPS) {
+      const line = document.createElement("div");
+      line.className = "progress-line";
+      stepWrap.appendChild(line);
+    }
+    progressEl.appendChild(stepWrap);
+  }
+}
+
+function showStep(n) {
+  document.querySelectorAll(".step-panel").forEach(p => p.classList.toggle("active", Number(p.dataset.step) === n));
+  document.getElementById("backBtn").dataset.hidden = n === 1 ? "true" : "false";
+  document.getElementById("nextBtn").textContent = n === TOTAL_STEPS ? "Submit Booking Request" : "Continue";
+  renderProgress();
+  document.querySelector(".sheet-body").scrollTop = 0;
+}
+
+function nextStep() {
+  if (currentStep < TOTAL_STEPS) {
+    currentStep++;
+    showStep(currentStep);
+  } else {
+    submitBookingForm();
+  }
+}
+function prevStep() {
+  if (currentStep > 1) {
+    currentStep--;
+    showStep(currentStep);
+  }
+}
+
+const overlay = document.getElementById("overlay");
+const sheet = document.getElementById("sheet");
+
+function openSheet(key, x) {
+  selectedDate = key;
+  selectedDateObj = x;
+  document.getElementById("sheet-date").textContent = `${x.d} ${x.n} ${x.m} 2026`;
+  currentStep = 1;
+  showStep(1);
+  overlay.classList.add("show");
+  sheet.classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+function closeSheet() {
+  overlay.classList.remove("show");
+  sheet.classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+function setDJ(yes) {
+  document.getElementById("dj-yes").classList.toggle("active", yes);
+  document.getElementById("dj-no").classList.toggle("active", !yes);
+  document.getElementById("dj-details").classList.toggle("show", yes);
+}
+
+let counts = {tables:0, gate:0};
+function changeVal(key, delta) {
+  counts[key] = Math.max(0, counts[key] + delta);
+  document.getElementById(key).textContent = counts[key];
+  recalc();
+}
+
+function recalc() {
+  const gateTotal = counts.gate * 50;
+  const gateClub = gateTotal * 0.30;
+  const gateOrg = gateTotal * 0.70;
+  const tableTotal = counts.tables * 3000;
+  const tableClub = tableTotal * 0.90;
+  const tableOrg = tableTotal * 0.10;
+  const orgTotal = gateOrg + tableOrg;
+
+  const fmt = n => "GHS " + n.toLocaleString(undefined, {maximumFractionDigits:0});
+  document.getElementById("s-gate-total").textContent = fmt(gateTotal);
+  document.getElementById("s-gate-club").textContent = fmt(gateClub);
+  document.getElementById("s-gate-org").textContent = fmt(gateOrg);
+  document.getElementById("s-table-total").textContent = fmt(tableTotal);
+  document.getElementById("s-table-club").textContent = fmt(tableClub);
+  document.getElementById("s-table-org").textContent = fmt(tableOrg);
+  document.getElementById("s-org-total").textContent = fmt(orgTotal);
+}
+recalc();
+
+// ================================================================
+// PDF GENERATION – FIXED: numbers converted to strings
+// ================================================================
+function generateBookingPDF(bookingData) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF('p', 'pt', 'a4');
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const margin = 40;
+  let y = 40;
+
+  const writeText = (text, fontSize = 14, style = 'normal', align = 'left') => {
+    doc.setFontSize(fontSize);
+    doc.setFont('helvetica', style);
+    doc.text(String(text), margin, y, { align: align });
+    y += fontSize * 1.6;
+  };
+
+  const writeHeader = (text, fontSize = 18) => {
+    doc.setFontSize(fontSize);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor('#c8174e');
+    doc.text(String(text), margin, y, { align: 'left' });
+    y += fontSize * 1.8;
+    doc.setDrawColor('#c8174e');
+    doc.line(margin, y - 6, pageWidth - margin, y - 6);
+    y += 10;
+    doc.setTextColor('#000000');
+    doc.setFont('helvetica', 'normal');
+  };
+
+  const writeRow = (label, value) => {
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text(String(label), margin, y);
+    doc.setFont('helvetica', 'normal');
+    doc.text(String(value), pageWidth - margin, y, { align: 'right' });
+    y += 18;
+  };
+
+  // Header
+  doc.setFontSize(24);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor('#c8174e');
+  doc.text('MEMORIES', margin, y, { align: 'left' });
+  y += 20;
+  doc.setFontSize(14);
+  doc.setFont('helvetica', 'italic');
+  doc.setTextColor('#666');
+  doc.text('Some Nights Are Forever', margin, y);
+  y += 30;
+  doc.setTextColor('#000000');
+  doc.setFont('helvetica', 'normal');
+
+  // Greeting
+  writeText(`Hi ${bookingData.contactPerson}, we've got your proposal.`, 14, 'bold');
+  writeText(`Thanks for submitting an event to Memories. Below is a summary of everything you sent us for ${bookingData.date || 'TBC'}.`, 12);
+  y += 10;
+
+  // Booking Reference
+  writeHeader('Booking Reference', 16);
+  writeText(bookingData.id || 'N/A', 16, 'bold');
+  y += 10;
+
+  // Proposed Date
+  writeHeader('Proposed Date', 16);
+  writeText(bookingData.date || 'TBC', 14, 'bold');
+  y += 10;
+
+  // What You Submitted
+  writeHeader('What You Submitted', 16);
+  const fields = [
+    ['Organiser', bookingData.organiser],
+    ['Contact', `${bookingData.contactPerson} · ${bookingData.email} · ${bookingData.phone}`],
+    ['Event Concept', bookingData.concept || 'Not specified'],
+    ['External DJs / MCs', `${bookingData.hasDJ ? 'Yes' : 'No'} — ${bookingData.djDetails || 'None'}`],
+    ['Special Requests', bookingData.specialRequests || 'None'],
+    ['Tables Requested', String(bookingData.tables || 0)],
+    ['Estimated Gate Attendance', String(bookingData.gateAttendance || 0)]
+  ];
+  fields.forEach(([label, value]) => writeRow(label, value));
+  y += 10;
+
+  // Revenue Split
+  const fmt = (num) => 'GHS ' + num.toLocaleString(undefined, { maximumFractionDigits: 0 });
+  const gateTotal = bookingData.gateAttendance * 50;
+  const gateClub = gateTotal * 0.30;
+  const gateOrg = gateTotal * 0.70;
+  const tableTotal = bookingData.tables * 3000;
+  const tableClub = tableTotal * 0.90;
+  const tableOrg = tableTotal * 0.10;
+  const orgTotal = gateOrg + tableOrg;
+
+  writeHeader('Projected Revenue Split', 16);
+  writeRow('Projected gate revenue', fmt(gateTotal));
+  writeRow('— Memories share (30%)', fmt(gateClub));
+  writeRow('— Organiser share (70%)', fmt(gateOrg));
+  y += 6;
+  writeRow('Projected table revenue', fmt(tableTotal));
+  writeRow('— Memories share (90%)', fmt(tableClub));
+  writeRow('— Organiser share (10%)', fmt(tableOrg));
+  y += 6;
+  doc.setFont('helvetica', 'bold');
+  writeRow('Your estimated payout', fmt(orgTotal));
+  doc.setFont('helvetica', 'normal');
+  y += 10;
+
+  // Notes
+  doc.setFontSize(10);
+  doc.setTextColor('#777');
+  doc.text('Memories reserves 30 complimentary gate passes per event, honoured at no charge and not deducted from your share.', margin, y);
+  y += 16;
+  doc.text('These figures are based on your own estimates and are settled against actual gate and table receipts on the night.', margin, y);
+  y += 20;
+  doc.setTextColor('#000000');
+
+  // What Happens Next
+  writeHeader('What Happens Next', 16);
+  doc.setFontSize(12);
+  doc.text('Memories will review your proposal and get back to you with a decision within 5 business days.', margin, y);
+  y += 18;
+  doc.text('Your date is held provisionally until then — it is not confirmed until you receive written approval from Memories.', margin, y);
+  y += 25;
+
+  // Footer
+  doc.setFontSize(10);
+  doc.setTextColor('#999');
+  doc.text('Dress Well. Behave Well. Make Memories.', margin, y);
+  y += 16;
+  doc.setFont('helvetica', 'italic');
+  doc.text('Memories Night Club · SamRit Hotel, Cape Coast', margin, y);
+  y += 14;
+  doc.text('info@memoriesnightclub.com · +233 54 232 6579 · +233 24 308 7077', margin, y);
+  y += 14;
+  doc.text('@memoriesnightclub.gh', margin, y);
+
+  return doc.output('datauristring');
+}
+
+// ===== SEND CONFIRMATION EMAIL VIA RESEND =====
+async function sendBookingEmail(bookingData) {
+  const fmt = (num) => 'GHS ' + num.toLocaleString(undefined, { maximumFractionDigits: 0 });
+  const gateTotal = bookingData.gateAttendance * 50;
+  const gateClub = gateTotal * 0.30;
+  const gateOrg = gateTotal * 0.70;
+  const tableTotal = bookingData.tables * 3000;
+  const tableClub = tableTotal * 0.90;
+  const tableOrg = tableTotal * 0.10;
+  const orgTotal = gateOrg + tableOrg;
+
+  // Generate PDF
+  const pdfDataUri = generateBookingPDF(bookingData);
+  // Extract base64 data (remove the data:application/pdf;base64, prefix)
+  const base64Pdf = pdfDataUri.split(',')[1];
+
+  // Build HTML email body (same as before)
+  const htmlBody = `
+    <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #1a1a1a;">
+      <div style="text-align: center; border-bottom: 2px solid #c8174e; padding-bottom: 20px;">
+        <h1 style="font-family: 'Georgia', serif; font-size: 28px; color: #c8174e; letter-spacing: 2px; margin: 0;">MEMORIES</h1>
+        <p style="font-style: italic; color: #666; margin: 4px 0 0;">Some Nights Are Forever</p>
+      </div>
+      <div style="margin: 25px 0 20px;">
+        <h2 style="font-size: 20px; margin: 0; color: #1a1a1a;">Hi ${bookingData.contactPerson}, we've got your proposal.</h2>
+        <p style="font-size: 15px; color: #333;">Thanks for submitting an event to Memories. Below is a summary of everything you sent us for <strong>${bookingData.date || 'TBC'}</strong>.</p>
+      </div>
+      <div style="background: #f8f4ee; padding: 12px 16px; border-left: 4px solid #c8174e; margin-bottom: 20px;">
+        <strong style="font-size: 14px;">Booking Reference</strong><br>
+        <span style="font-size: 16px; font-weight: 600; color: #c8174e;">${bookingData.id || 'N/A'}</span>
+      </div>
+      <h3 style="font-size: 16px; color: #c8174e; border-bottom: 1px solid #ddd; padding-bottom: 6px;">What You Submitted</h3>
+      <table style="width: 100%; font-size: 14px; border-collapse: collapse; margin: 8px 0 20px;">
+        <tr><td style="padding: 6px 0; width: 40%;"><strong>Organiser</strong></td><td style="padding: 6px 0;">${bookingData.organiser}</td></tr>
+        <tr><td style="padding: 6px 0;"><strong>Contact</strong></td><td style="padding: 6px 0;">${bookingData.contactPerson} · ${bookingData.email} · ${bookingData.phone}</td></tr>
+        <tr><td style="padding: 6px 0;"><strong>Event Concept</strong></td><td style="padding: 6px 0;">${bookingData.concept || 'Not specified'}</td></tr>
+        <tr><td style="padding: 6px 0;"><strong>External DJs / MCs</strong></td><td style="padding: 6px 0;">${bookingData.hasDJ ? 'Yes' : 'No'} — ${bookingData.djDetails || 'None'}</td></tr>
+        <tr><td style="padding: 6px 0;"><strong>Special Requests</strong></td><td style="padding: 6px 0;">${bookingData.specialRequests || 'None'}</td></tr>
+        <tr><td style="padding: 6px 0;"><strong>Tables Requested</strong></td><td style="padding: 6px 0;">${bookingData.tables || 0}</td></tr>
+        <tr><td style="padding: 6px 0;"><strong>Estimated Gate Attendance</strong></td><td style="padding: 6px 0;">${bookingData.gateAttendance || 0}</td></tr>
+      </table>
+      <h3 style="font-size: 16px; color: #c8174e; border-bottom: 1px solid #ddd; padding-bottom: 6px;">Projected Revenue Split</h3>
+      <table style="width: 100%; font-size: 14px; border-collapse: collapse; margin: 8px 0 20px;">
+        <tr><td style="padding: 6px 0; width: 60%;"><strong>Projected gate revenue</strong></td><td style="padding: 6px 0; text-align: right;">${fmt(gateTotal)}</td></tr>
+        <tr><td style="padding: 6px 0; padding-left: 20px;">— Memories share (30%)</td><td style="padding: 6px 0; text-align: right;">${fmt(gateClub)}</td></tr>
+        <tr><td style="padding: 6px 0; padding-left: 20px;">— Organiser share (70%)</td><td style="padding: 6px 0; text-align: right;">${fmt(gateOrg)}</td></tr>
+        <tr><td style="padding: 6px 0;"><strong>Projected table revenue</strong></td><td style="padding: 6px 0; text-align: right;">${fmt(tableTotal)}</td></tr>
+        <tr><td style="padding: 6px 0; padding-left: 20px;">— Memories share (90%)</td><td style="padding: 6px 0; text-align: right;">${fmt(tableClub)}</td></tr>
+        <tr><td style="padding: 6px 0; padding-left: 20px;">— Organiser share (10%)</td><td style="padding: 6px 0; text-align: right;">${fmt(tableOrg)}</td></tr>
+        <tr style="border-top: 2px solid #c8174e;">
+          <td style="padding: 8px 0;"><strong>Your estimated payout</strong></td>
+          <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #c8174e;">${fmt(orgTotal)}</td>
+        </tr>
+      </table>
+      <p style="font-size: 13px; color: #777; margin: -10px 0 20px;">Memories reserves 30 complimentary gate passes per event, honoured at no charge and not deducted from your share. These figures are based on your own estimates and are settled against actual gate and table receipts on the night.</p>
+      <div style="background: #f8f4ee; padding: 16px; border-radius: 6px; margin: 20px 0 24px;">
+        <h3 style="font-size: 16px; color: #c8174e; margin: 0 0 6px;">What Happens Next</h3>
+        <p style="font-size: 14px; margin: 0;">Memories will review your proposal and get back to you with a decision within <strong>5 business days</strong>. Your date is held provisionally until then — it is <strong>not confirmed</strong> until you receive written approval from Memories.</p>
+      </div>
+      <div style="text-align: center; border-top: 2px solid #c8174e; padding-top: 18px; font-size: 14px; color: #555;">
+        <p style="margin: 0; font-style: italic;">Dress Well. Behave Well. Make Memories.</p>
+        <p style="margin: 8px 0 0; font-size: 13px;">
+          Memories Night Club · SamRit Hotel, Cape Coast<br>
+          info@memoriesnightclub.com · +233 54 232 6579 · +233 24 308 7077<br>
+          @memoriesnightclub.gh
+        </p>
+        <p style="margin: 12px 0 0; font-size: 12px; color: #999;">This is an automated confirmation. Please do not reply directly to this email.</p>
+      </div>
+    </div>
+  `;
+
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${RESEND_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: SENDER_EMAIL,
+        to: bookingData.email,
+        subject: `Your Memories Event Booking Confirmation (Ref: ${bookingData.id || 'N/A'})`,
+        html: htmlBody,
+        attachments: [
+          {
+            filename: `Booking_Confirmation_${bookingData.id || Date.now()}.pdf`,
+            content: base64Pdf,
+            encoding: 'base64'
+          }
+        ]
+      })
+    });
+
+    const result = await response.json();
+    if (response.ok) {
+      console.log('✅ Email sent via Resend:', result);
+      return true;
+    } else {
+      console.error('❌ Resend error:', result);
+      return false;
+    }
+  } catch (error) {
+    console.error('❌ Resend request failed:', error);
+    return false;
+  }
+}
+
+// ================================================================
+// SUBMIT BOOKING (with email) – REMOVED DATE BLOCK
+// ================================================================
+async function submitBookingForm() {
+  const orgName = document.getElementById("org-name").value.trim();
+  const contactPerson = document.getElementById("contact-person").value.trim();
+  const email = document.getElementById("org-email").value.trim();
+  const phone = document.getElementById("org-phone").value.trim();
+  const concept = document.getElementById("concept-desc").value.trim();
+  const hasDJ = document.getElementById("dj-yes").classList.contains("active");
+  const djDetails = hasDJ ? document.getElementById("dj-details-text").value.trim() : "";
+  const specialRequests = document.getElementById("special-requests").value.trim();
+
+  if (!orgName || !contactPerson || !email || !phone || !concept) {
+    alert("Please fill in all required fields.");
+    return;
+  }
+
+  const payout = counts.gate * 50 * 0.70 + counts.tables * 3000 * 0.10;
+  
+  const submissionData = {
+    date: selectedDate,
+    dateObj: selectedDateObj,
+    organiser: orgName,
+    contactPerson: contactPerson,
+    email: email,
+    phone: phone,
+    concept: concept,
+    hasDJ: hasDJ,
+    djDetails: djDetails,
+    specialRequests: specialRequests,
+    tables: counts.tables,
+    gateAttendance: counts.gate,
+    estimatedPayout: payout,
+    status: 'pending',
+    submittedAt: new Date().toISOString()
+  };
+
+  const nextBtn = document.getElementById("nextBtn");
+  const originalText = nextBtn.textContent;
+  nextBtn.textContent = "Submitting...";
+  nextBtn.disabled = true;
+
+  try {
+    if (db) {
+      const docRef = await db.collection('eventBookings').add(submissionData);
+      submissionData.id = docRef.id;
+      console.log('✅ Booking saved with ID:', docRef.id);
+
+      // 🔥 REMOVED: No longer automatically updates eventDates to 'pending'
+      // This allows multiple organisers to book the same date.
+      // The admin can manually block the date via the dashboard.
+
+    } else {
+      console.log('📝 Firestore not available. Booking data:', submissionData);
+      // fallback: only update local for demo
+      const idx = dateData.findIndex(d => 
+        d.d === selectedDateObj.d && d.n === selectedDateObj.n && d.m === selectedDateObj.m
+      );
+      if (idx !== -1) {
+        // We could optionally mark as pending locally, but we keep it available.
+        // For demo, we'll just keep it as is.
+      }
+      submissionData.id = 'local_' + Date.now();
+    }
+
+    // Send email (optional – if fails, booking still saved)
+    await sendBookingEmail(submissionData);
+
+    showReceipt(submissionData);
+    closeSheet();
+
+    nextBtn.textContent = originalText;
+    nextBtn.disabled = false;
+    document.getElementById("backBtn").dataset.hidden = "true";
+    currentStep = 1;
+    showStep(1);
+    counts = {tables:0, gate:0};
+    document.getElementById("tables").textContent = "0";
+    document.getElementById("gate").textContent = "0";
+    recalc();
+    document.getElementById("org-name").value = "";
+    document.getElementById("contact-person").value = "";
+    document.getElementById("org-email").value = "";
+    document.getElementById("org-phone").value = "";
+    document.getElementById("concept-desc").value = "";
+    document.getElementById("dj-details-text").value = "";
+    document.getElementById("special-requests").value = "";
+    setDJ(false);
+  } catch (error) {
+    console.error('❌ Error saving booking:', error);
+    alert('Error submitting booking. Please try again.');
+    nextBtn.textContent = originalText;
+    nextBtn.disabled = false;
+  }
+}
+
+// ===== RECEIPT MODAL =====
+function showReceipt(data) {
+  document.getElementById('receipt-date').textContent = data.date || '—';
+  document.getElementById('receipt-organiser').textContent = data.organiser || '—';
+  document.getElementById('receipt-contact').textContent = data.contactPerson || '—';
+  document.getElementById('receipt-email').textContent = data.email || '—';
+  document.getElementById('receipt-phone').textContent = data.phone || '—';
+  document.getElementById('receipt-tables').textContent = data.tables || 0;
+  document.getElementById('receipt-gate').textContent = data.gateAttendance || 0;
+  document.getElementById('receipt-payout').textContent = 'GHS ' + (data.estimatedPayout || 0).toLocaleString(undefined, {maximumFractionDigits:0});
+  
+  document.getElementById('receiptModal').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeReceipt() {
+  document.getElementById('receiptModal').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('receiptModal').addEventListener('click', function(e) {
+  if (e.target === this) closeReceipt();
+});
+
+console.log('✅ Customer page ready – date blocking removed; only admin can block dates.');
+</script>
+</body>
+</html>
